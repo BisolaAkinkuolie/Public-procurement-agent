@@ -1,7 +1,7 @@
 # Public Procurement Agent
 
 An AI agent that answers questions about **Government of Canada contracts over $10,000** and the **procurement
-policy** behind them. It uses governed, read-only data tools served over the **Model Context Protocol (MCP)**
+policy** behind them(This is in no way, real data). It uses governed, read-only data tools served over the **Model Context Protocol (MCP)**
 and **retrieval-augmented generation (RAG)** over public Treasury Board and PSPC policy. Every answer shows
 which tools ran, cites its sources, and is automatically checked so that no figure appears unless a tool
 returned it.
