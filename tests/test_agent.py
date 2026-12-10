@@ -83,3 +83,16 @@ async def test_step_budget_is_enforced(mcp_server, retriever):
     _, result = await run(mcp_server, retriever, loop, max_steps=3)
     assert not result.completed
     assert result.steps == 3
+
+
+async def test_policy_sources_are_appended_when_model_cites_none(mcp_server, retriever):
+    _, result = await run(
+        mcp_server,
+        retriever,
+        [
+            ChatResponse(None, [ToolCall("c1", "search_policy", json.dumps({"query": "award without competition"}))]),
+            ChatResponse("Contracts can be awarded without competition in an emergency."),
+        ],
+    )
+    assert "Policy passages consulted:" in result.answer
+    assert "Exceptions to competition" in result.answer

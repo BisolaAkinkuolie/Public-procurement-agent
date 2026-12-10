@@ -15,6 +15,11 @@ behind private endpoints with Entra ID auth and no keys.
 > the shares, the filters it applied and section-level policy citations, flagged ✓ *all figures matched tool
 > results*.
 
+
+![Demo: asking the agent about top vendors, a vendor profile and a comparison, on the real federal contracts data](docs/demo.gif)
+
+*Recorded on the full open dataset (1.3M contract records) with `gpt-5-mini`. Waiting time is cut and typing sped up.*
+
 ---
 
 ## What this project demonstrates
@@ -28,7 +33,7 @@ behind private endpoints with Entra ID auth and no keys.
 | Hallucination guardrail: numeric grounding check on every answer | [`agent/guardrails.py`](src/procurement_agent/agent/guardrails.py) |
 | Evaluation: golden question set with tool, grounding, citation and safety metrics | [`evals/`](evals/) |
 | Azure IaC: VNet, private endpoints + private DNS, managed identity, least-privilege RBAC | [`infra/main.bicep`](infra/main.bicep) |
-| CI/CD: lint, 45 offline tests, Bicep build, Docker build, on-demand evals via OIDC | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| CI/CD: lint, 49 offline tests, Bicep build, Docker build, on-demand evals via OIDC | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Responsible AI: system card, risk assessment, ISO/IEC 42001-style control mapping | [`docs/governance/`](docs/governance/) |
 
 ## Architecture
@@ -140,7 +145,7 @@ src/procurement_agent/
 infra/           Bicep and SQL grants
 evals/           golden set and eval runner
 docs/            design decisions, governance
-tests/           45 offline tests (no network, no model needed)
+tests/           49 offline tests (no network, no model needed)
 ```
 
 ## Limitations

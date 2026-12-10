@@ -103,6 +103,10 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(func=cmd_serve_api)
 
     args = p.parse_args(argv)
+    import logging
+
+    for noisy in ("httpx", "openai", "mcp"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     args.func(args)
 
 

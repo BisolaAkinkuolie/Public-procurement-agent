@@ -23,6 +23,15 @@ from procurement_agent.telemetry import span
 log = logging.getLogger(__name__)
 
 
+def with_policy_sources(answer: str, citations: list[str]) -> str:
+    """If policy passages were retrieved but the model cited none inline, list them under the answer so a
+    policy claim is never left without a traceable source."""
+    if not citations or "[Policy:" in answer:
+        return answer
+    unique = list(dict.fromkeys(citations))
+    return answer + "\n\nPolicy passages consulted:\n" + "\n".join(f"- {c}" for c in unique)
+
+
 @dataclass
 class ToolTraceEntry:
     tool: str
@@ -78,7 +87,7 @@ class ProcurementAgent:
                 if not resp.tool_calls:
                     report = check_numeric_grounding(resp.content or "", tool_outputs)
                     result.grounding = report
-                    result.answer = annotate(resp.content or "", report)
+                    result.answer = with_policy_sources(annotate(resp.content or "", report), result.policy_citations)
                     if not report.ok:
                         log.warning("ungrounded figures in answer: %s", report.ungrounded)
                     return result

@@ -61,7 +61,7 @@ async def test_vendor_profile_unknown_vendor(mcp_server):
 async def test_competition_shares_add_up(mcp_server):
     err, out = await call(mcp_server, "competition_summary", {})
     row = out["rows"][0]
-    total = row["competitive_share_pct"] + row["non_competitive_share_pct"] + row["acan_share_pct"]
+    total = sum(row[f"{k}_share_pct"] for k in ("competitive", "non_competitive", "acan", "not_reported"))
     assert total == pytest.approx(100, abs=0.2)
 
 
@@ -112,3 +112,11 @@ async def test_tools_only_touch_approved_views(mcp_server, ro_engine):
     for sql in seen:
         tables = set(re.findall(r"\b(?:FROM|JOIN)\s+(\w+)", sql, flags=re.I))
         assert tables <= {"v_contracts", "v_vendor_summary", "v_spend_by_year"}, sql
+
+
+def test_bilingual_department_names_show_english():
+    from procurement_agent.mcp_server.queries import english_name
+
+    assert english_name("National Defence | Défense nationale") == "National Defence"
+    assert english_name("Agency for Digital Services") == "Agency for Digital Services"
+    assert english_name(None) is None

@@ -119,8 +119,28 @@ def _money(x: Any) -> float | None:
     return None if x is None else round(float(x), 2)
 
 
+def english_name(value: Any) -> Any:
+    """Department names are published bilingually ("National Defence | Défense nationale"); show English."""
+    return value.split(" | ")[0].strip() if isinstance(value, str) and " | " in value else value
+
+
+def _clean(obj: Any) -> Any:
+    if isinstance(obj, list):
+        return [_clean(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: english_name(v) if k == "department" else _clean(v) for k, v in obj.items()}
+    return obj
+
+
 def _envelope(view: str, filters: dict[str, Any], rows: list[dict[str, Any]], **extra: Any) -> dict[str, Any]:
-    return {"source": SOURCE, "view": view, "filters": filters, "row_count": len(rows), "rows": rows, **extra}
+    return {
+        "source": SOURCE,
+        "view": view,
+        "filters": filters,
+        "row_count": len(rows),
+        "rows": _clean(rows),
+        **_clean(extra),
+    }
 
 
 class ProcurementQueries:
@@ -262,23 +282,27 @@ class ProcurementQueries:
             func.sum(case((t.c.solicitation_procedure == "AC", t.c.committed_value), else_=literal(0))).label(
                 "acan_value"
             ),
+            func.sum(case((t.c.solicitation_procedure.is_(None), t.c.committed_value), else_=literal(0))).label(
+                "not_reported_value"
+            ),
             func.avg(case((competitive & (t.c.number_of_bids > 0), t.c.number_of_bids))).label("avg_bids_competitive"),
         ).where(t.c.instrument_type.is_(None) | (t.c.instrument_type != "A"))
         row = self._fetch(filters.apply(stmt, t))[0]
         total = float(row["committed_value"] or 0)
-        for k in ("committed_value", "competitive_value", "non_competitive_value", "acan_value"):
+        for k in ("committed_value", "competitive_value", "non_competitive_value", "acan_value", "not_reported_value"):
             row[k] = _money(row[k])
         row["avg_bids_competitive"] = (
             None if row["avg_bids_competitive"] is None else round(float(row["avg_bids_competitive"]), 1)
         )
-        for k in ("competitive", "non_competitive", "acan"):
+        for k in ("competitive", "non_competitive", "acan", "not_reported"):
             row[f"{k}_share_pct"] = round(100 * float(row[f"{k}_value"] or 0) / total, 1) if total else None
         return _envelope(
             "v_contracts",
             filters.as_dict(),
             [row],
             note="Amendment rows excluded; shares are by original contract value. ACAN is reported separately "
-            "from non-competitive (TN).",
+            "from non-competitive (TN): it is a published notice of intent to award to a pre-selected supplier. "
+            "not_reported = no solicitation procedure published (common before 2018).",
         )
 
     def search_contracts(self, filters: Filters, limit: int = 10) -> dict[str, Any]:

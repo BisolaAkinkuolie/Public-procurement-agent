@@ -25,6 +25,7 @@ def test_retrieves_the_relevant_section_with_citation(retriever):
     passages = retriever.retrieve("when can a contract be awarded without competition")
     assert passages
     assert passages[0].citation.endswith("2.2 Exceptions to competition")
+    assert passages[0].citation.count("Sample Procurement Directive") == 1
     assert passages[0].url == "https://example.org/sample-procurement-directive"
 
 
@@ -42,3 +43,15 @@ def test_html_to_markdown_keeps_structure_and_drops_chrome():
     assert "Menu" not in md and "Footer" not in md
     assert "## 4. Requirements" in md
     assert "- First" in md and "- Second" in md
+
+
+def test_citation_drops_repeated_document_title():
+    from procurement_agent.rag.retriever import citation_for
+
+    assert citation_for("Directive X", "Directive X > Appendix A > Limits") == "Directive X — Appendix A > Limits"
+    assert citation_for("Regs", "PART I > Bids") == "Regs — PART I > Bids"
+
+
+def test_results_are_capped_per_document(retriever):
+    passages = retriever.retrieve("contracts competition publication conflict of interest suppliers")
+    assert len(passages) <= retriever.max_per_document

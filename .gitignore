@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
 .pytest_cache/
 .ruff_cache/
 dist/
@@ -15,3 +17,5 @@ data/docs/
 data/index/
 data/*.db
 evals/results/
+recordings/
+*.mp4

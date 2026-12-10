@@ -42,6 +42,10 @@
   const f = document.getElementById('f'), q = document.getElementById('q'), go = document.getElementById('go'), out = document.getElementById('out');
   document.querySelectorAll('.examples button').forEach(b => b.onclick = e => { e.preventDefault(); q.value = b.dataset.q; f.requestSubmit(); });
   const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  // Minimal, safe markdown: escape first, then bold and headings only.
+  const md = s => esc(s)
+    .replace(/^#{1,4}\s*(.+)$/gm, '<strong>$1</strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   f.onsubmit = async e => {
     e.preventDefault();
     const question = q.value.trim(); if (!question) return;
@@ -54,7 +58,7 @@
       const d = await r.json();
       if (!r.ok) throw new Error(d.detail || r.statusText);
       const g = d.grounding;
-      card.querySelector('.answer').textContent = d.answer;
+      card.querySelector('.answer').innerHTML = md(d.answer);
       card.insertAdjacentHTML('beforeend',
         `<span class="badge ${g.ok ? 'ok' : 'warn'}">${g.ok ? `All ${g.checked.length} figures matched tool results` : `Unverified: ${esc(g.ungrounded.join(', '))}`}</span>
          <details><summary>${d.tool_trace.length} tool call(s)</summary>${d.tool_trace.map(t => `<div><code>${esc(t.tool)}(${esc(JSON.stringify(t.arguments))})</code> · ${t.ms} ms</div>`).join('')}</details>`);

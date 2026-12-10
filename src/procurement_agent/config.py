@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     mode: Literal["local", "azure"] = "local"
 
     # --- Models -------------------------------------------------------------------------------
-    chat_model: str = "gpt-4o-mini"
+    chat_model: str = "gpt-5-mini"
     embedding_model: str = "text-embedding-3-small"
     # Local mode: any OpenAI-compatible server. For Ollama use http://localhost:11434/v1
     openai_base_url: str | None = None
