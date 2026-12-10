@@ -18,7 +18,7 @@ behind private endpoints with Entra ID auth and no keys.
 
 ![Demo: asking the agent about top vendors, a vendor profile and a comparison, on the real federal contracts data](docs/demo.gif)
 
-*Recorded on the full open dataset (1.3M contract records) with `gpt-5-mini`. Waiting time is cut and typing sped up.*
+*Recorded on the full open dataset (1.3M contract records) with `gpt-5-mini`.*
 
 ---
 
